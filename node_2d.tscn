@@ -1,0 +1,307 @@
+[gd_scene load_steps=15 format=4 uid="uid://cca0ggbt0tdfi"]
+
+[ext_resource type="Script" uid="uid://v6takos4drdn" path="res://bezier_master.gd" id="1_wtcfe"]
+[ext_resource type="Script" uid="uid://cwfb1qpj3c1ie" path="res://addons/ShapesAndLines/Polyline3D.gd" id="2_0e48y"]
+
+[sub_resource type="Shader" id="Shader_0e48y"]
+code = "shader_type spatial;
+render_mode cull_front, unshaded;
+
+uniform float width = 10.0;
+uniform bool debug = false;
+
+vec2 rotate90Degrees(vec2 v) {
+    return vec2(-v.y, v.x);
+}
+
+void vertex() {
+	vec4 clip_position = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	
+	vec4 position_with_offset = PROJECTION_MATRIX * (MODELVIEW_MATRIX * (vec4(VERTEX, 1.0) + vec4((2.*UV.x-.5) * NORMAL/100.0, 0.)));
+	vec2 offset_direction = position_with_offset.xy / position_with_offset.w - clip_position.xy / clip_position.w;
+	
+	vec2 offset = (rotate90Degrees(normalize(offset_direction * VIEWPORT_SIZE))) / VIEWPORT_SIZE * clip_position.w * width * 2.0;
+	POSITION = clip_position + vec4(offset, 0., 0.);
+}
+
+void fragment() {
+	float xLengthOnScreen = length(vec2(1.0/dFdx(UV).x, 1.0/dFdy(UV).x));
+	
+	float uvXStretch = length(vec2(dFdx(UV).x, dFdy(UV).x));
+	float uvYStretch = length(vec2(dFdx(UV).y, dFdy(UV).y));
+	
+	ALBEDO = COLOR.rgb;
+	
+	if (COLOR.a < 1.0) {
+		ALPHA = COLOR.a;
+	}
+	
+	if (debug) {
+		float xStretch = 2.0 * uvXStretch;
+		float yStretch = 2.0 * uvYStretch;
+		float diagStretch = 2.0 * length(vec2(dFdx(UV).y + dFdx(UV).x, dFdy(UV).y + dFdy(UV).x));
+		
+		ALBEDO = vec3(UV.x, UV.y, 0.0);
+		if (UV.x < xStretch || UV.x > 1.0 - xStretch || UV.y < yStretch || UV.y > 1.0 - yStretch || abs(UV.x - (1.-UV.y)) < diagStretch/2.0) {
+			ALBEDO = vec3(1.,1.,1.);
+		}	
+	}
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_epypp"]
+resource_local_to_scene = true
+render_priority = 0
+shader = SubResource("Shader_0e48y")
+shader_parameter/width = 3.0
+shader_parameter/debug = false
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_0hol4"]
+_surfaces = [{
+"aabb": AABB(0, 0, 0, 20.001, 20.001, 20.001),
+"attribute_data": PackedByteArray("g6b//wAAAAAAAIA/g6b//wAAgD8AAIA/g6b//wAAAAAAAAAAg6b//wAAgD8AAAAA"),
+"format": 34359742495,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAgABAAMA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAAbxKDOm8SgzpvEoM6AACgQQAAoEEAAKBBDAKgQQwCoEEMAqBBqqqqqv8//7+qqqqq/z//v6qqqqr/P/+/qqqqqv8//78=")
+}]
+
+[sub_resource type="Shader" id="Shader_q6r6c"]
+code = "shader_type spatial;
+render_mode cull_front, unshaded;
+
+uniform float width = 10.0;
+uniform bool debug = false;
+
+vec2 rotate90Degrees(vec2 v) {
+    return vec2(-v.y, v.x);
+}
+
+void vertex() {
+	vec4 clip_position = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	
+	vec4 position_with_offset = PROJECTION_MATRIX * (MODELVIEW_MATRIX * (vec4(VERTEX, 1.0) + vec4((2.*UV.x-.5) * NORMAL/100.0, 0.)));
+	vec2 offset_direction = position_with_offset.xy / position_with_offset.w - clip_position.xy / clip_position.w;
+	
+	vec2 offset = (rotate90Degrees(normalize(offset_direction * VIEWPORT_SIZE))) / VIEWPORT_SIZE * clip_position.w * width * 2.0;
+	POSITION = clip_position + vec4(offset, 0., 0.);
+}
+
+void fragment() {
+	float xLengthOnScreen = length(vec2(1.0/dFdx(UV).x, 1.0/dFdy(UV).x));
+	
+	float uvXStretch = length(vec2(dFdx(UV).x, dFdy(UV).x));
+	float uvYStretch = length(vec2(dFdx(UV).y, dFdy(UV).y));
+	
+	ALBEDO = COLOR.rgb;
+	
+	if (COLOR.a < 1.0) {
+		ALPHA = COLOR.a;
+	}
+	
+	if (debug) {
+		float xStretch = 2.0 * uvXStretch;
+		float yStretch = 2.0 * uvYStretch;
+		float diagStretch = 2.0 * length(vec2(dFdx(UV).y + dFdx(UV).x, dFdy(UV).y + dFdy(UV).x));
+		
+		ALBEDO = vec3(UV.x, UV.y, 0.0);
+		if (UV.x < xStretch || UV.x > 1.0 - xStretch || UV.y < yStretch || UV.y > 1.0 - yStretch || abs(UV.x - (1.-UV.y)) < diagStretch/2.0) {
+			ALBEDO = vec3(1.,1.,1.);
+		}	
+	}
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kdubu"]
+resource_local_to_scene = true
+render_priority = 0
+shader = SubResource("Shader_q6r6c")
+shader_parameter/width = 3.0
+shader_parameter/debug = false
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_d21ai"]
+_surfaces = [{
+"aabb": AABB(0, 0, 0, 20.001, 20.001, 20.001),
+"attribute_data": PackedByteArray("+ACI/wAAAAAAAIA/+ACI/wAAgD8AAIA/+ACI/wAAAAAAAAAA+ACI/wAAgD8AAAAA"),
+"format": 34359742495,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAgABAAMA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAAbxKDOm8SgzpvEoM6AACgQQAAoEEAAKBBDAKgQQwCoEEMAqBBqqqqqv8//7+qqqqq/z//v6qqqqr/P/+/qqqqqv8//78=")
+}]
+
+[sub_resource type="Shader" id="Shader_rj586"]
+code = "shader_type spatial;
+render_mode cull_front, unshaded;
+
+uniform float width = 10.0;
+uniform bool debug = false;
+
+vec2 rotate90Degrees(vec2 v) {
+    return vec2(-v.y, v.x);
+}
+
+void vertex() {
+	vec4 clip_position = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	
+	vec4 position_with_offset = PROJECTION_MATRIX * (MODELVIEW_MATRIX * (vec4(VERTEX, 1.0) + vec4((2.*UV.x-.5) * NORMAL/100.0, 0.)));
+	vec2 offset_direction = position_with_offset.xy / position_with_offset.w - clip_position.xy / clip_position.w;
+	
+	vec2 offset = (rotate90Degrees(normalize(offset_direction * VIEWPORT_SIZE))) / VIEWPORT_SIZE * clip_position.w * width * 2.0;
+	POSITION = clip_position + vec4(offset, 0., 0.);
+}
+
+void fragment() {
+	float xLengthOnScreen = length(vec2(1.0/dFdx(UV).x, 1.0/dFdy(UV).x));
+	
+	float uvXStretch = length(vec2(dFdx(UV).x, dFdy(UV).x));
+	float uvYStretch = length(vec2(dFdx(UV).y, dFdy(UV).y));
+	
+	ALBEDO = COLOR.rgb;
+	
+	if (COLOR.a < 1.0) {
+		ALPHA = COLOR.a;
+	}
+	
+	if (debug) {
+		float xStretch = 2.0 * uvXStretch;
+		float yStretch = 2.0 * uvYStretch;
+		float diagStretch = 2.0 * length(vec2(dFdx(UV).y + dFdx(UV).x, dFdy(UV).y + dFdy(UV).x));
+		
+		ALBEDO = vec3(UV.x, UV.y, 0.0);
+		if (UV.x < xStretch || UV.x > 1.0 - xStretch || UV.y < yStretch || UV.y > 1.0 - yStretch || abs(UV.x - (1.-UV.y)) < diagStretch/2.0) {
+			ALBEDO = vec3(1.,1.,1.);
+		}	
+	}
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4d7sh"]
+resource_local_to_scene = true
+render_priority = 0
+shader = SubResource("Shader_rj586")
+shader_parameter/width = 3.0
+shader_parameter/debug = false
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ir8iy"]
+_surfaces = [{
+"aabb": AABB(0, 0, 0, 20.001, 20.001, 20.001),
+"attribute_data": PackedByteArray("16sA/wAAAAAAAIA/16sA/wAAgD8AAIA/16sA/wAAAAAAAAAA16sA/wAAgD8AAAAA"),
+"format": 34359742495,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAgABAAMA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAAbxKDOm8SgzpvEoM6AACgQQAAoEEAAKBBDAKgQQwCoEEMAqBBqqqqqv8//7+qqqqq/z//v6qqqqr/P/+/qqqqqv8//78=")
+}]
+
+[sub_resource type="Shader" id="Shader_hqns4"]
+code = "shader_type spatial;
+render_mode cull_front, unshaded;
+
+uniform float width = 10.0;
+uniform bool debug = false;
+
+vec2 rotate90Degrees(vec2 v) {
+    return vec2(-v.y, v.x);
+}
+
+void vertex() {
+	vec4 clip_position = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	
+	vec4 position_with_offset = PROJECTION_MATRIX * (MODELVIEW_MATRIX * (vec4(VERTEX, 1.0) + vec4((2.*UV.x-.5) * NORMAL/100.0, 0.)));
+	vec2 offset_direction = position_with_offset.xy / position_with_offset.w - clip_position.xy / clip_position.w;
+	
+	vec2 offset = (rotate90Degrees(normalize(offset_direction * VIEWPORT_SIZE))) / VIEWPORT_SIZE * clip_position.w * width * 2.0;
+	POSITION = clip_position + vec4(offset, 0., 0.);
+}
+
+void fragment() {
+	float xLengthOnScreen = length(vec2(1.0/dFdx(UV).x, 1.0/dFdy(UV).x));
+	
+	float uvXStretch = length(vec2(dFdx(UV).x, dFdy(UV).x));
+	float uvYStretch = length(vec2(dFdx(UV).y, dFdy(UV).y));
+	
+	ALBEDO = COLOR.rgb;
+	
+	if (COLOR.a < 1.0) {
+		ALPHA = COLOR.a;
+	}
+	
+	if (debug) {
+		float xStretch = 2.0 * uvXStretch;
+		float yStretch = 2.0 * uvYStretch;
+		float diagStretch = 2.0 * length(vec2(dFdx(UV).y + dFdx(UV).x, dFdy(UV).y + dFdy(UV).x));
+		
+		ALBEDO = vec3(UV.x, UV.y, 0.0);
+		if (UV.x < xStretch || UV.x > 1.0 - xStretch || UV.y < yStretch || UV.y > 1.0 - yStretch || abs(UV.x - (1.-UV.y)) < diagStretch/2.0) {
+			ALBEDO = vec3(1.,1.,1.);
+		}	
+	}
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x0ka3"]
+resource_local_to_scene = true
+render_priority = 0
+shader = SubResource("Shader_hqns4")
+shader_parameter/width = 3.0
+shader_parameter/debug = false
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_0h7mo"]
+_surfaces = [{
+"aabb": AABB(0, 0, 0, 20.001, 20.001, 20.001),
+"attribute_data": PackedByteArray("AOnM/wAAAAAAAIA/AOnM/wAAgD8AAIA/AOnM/wAAAAAAAAAAAOnM/wAAgD8AAAAA"),
+"format": 34359742495,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAgABAAMA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAAbxKDOm8SgzpvEoM6AACgQQAAoEEAAKBBDAKgQQwCoEEMAqBBqqqqqv8//7+qqqqq/z//v6qqqqr/P/+/qqqqqv8//78=")
+}]
+
+[node name="Node3D" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.28257)
+
+[node name="master" type="Node3D" parent="."]
+script = ExtResource("1_wtcfe")
+
+[node name="b1" type="MeshInstance3D" parent="master"]
+material_override = SubResource("ShaderMaterial_epypp")
+mesh = SubResource("ArrayMesh_0hol4")
+skeleton = NodePath("../..")
+script = ExtResource("2_0e48y")
+color = Color(0.517375, 0.652634, 1, 1)
+points = PackedVector3Array(0, 0, 0, 20, 20, 20)
+metadata/_custom_type_script = "uid://cwfb1qpj3c1ie"
+
+[node name="b2" type="MeshInstance3D" parent="master"]
+material_override = SubResource("ShaderMaterial_kdubu")
+mesh = SubResource("ArrayMesh_d21ai")
+script = ExtResource("2_0e48y")
+color = Color(0.975112, 1.05888e-06, 0.534196, 1)
+points = PackedVector3Array(0, 0, 0, 20, 20, 20)
+metadata/_custom_type_script = "uid://cwfb1qpj3c1ie"
+
+[node name="b3" type="MeshInstance3D" parent="master"]
+material_override = SubResource("ShaderMaterial_4d7sh")
+mesh = SubResource("ArrayMesh_ir8iy")
+skeleton = NodePath("../b2")
+script = ExtResource("2_0e48y")
+color = Color(0.846454, 0.672833, 0, 1)
+points = PackedVector3Array(0, 0, 0, 20, 20, 20)
+metadata/_custom_type_script = "uid://cwfb1qpj3c1ie"
+
+[node name="b4" type="MeshInstance3D" parent="master"]
+material_override = SubResource("ShaderMaterial_x0ka3")
+mesh = SubResource("ArrayMesh_0h7mo")
+skeleton = NodePath("../b2")
+script = ExtResource("2_0e48y")
+color = Color(0, 0.91733, 0.801887, 1)
+points = PackedVector3Array(0, 0, 0, 20, 20, 20)
+metadata/_custom_type_script = "uid://cwfb1qpj3c1ie"
